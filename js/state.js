@@ -5,12 +5,13 @@
 // versão boa fica num backup separado que serve de rede de segurança.
 
 import { uid, num } from './util.js';
-import { fichaABCD } from './modelos.js';
+import { fichaABCD, fichaFeriaZ, NOME_FERIAZ } from './modelos.js';
 
 const STORAGE_KEY = 'nerv2_data_v1';
 const BACKUP_KEY = 'nerv2_data_backup';
 const FX_KEY = 'nerv2_fx';
 const SEED_LIMPO_KEY = 'nerv2_seed_exemplo_removido';
+const FERIAZ_KEY = 'nerv2_seed_feriaz';
 const SCHEMA = 2;
 
 function emptyState() {
@@ -242,4 +243,21 @@ export function seedIfEmpty() {
   state.fichas = [fichaABCD()];
   saveState();
   return true;
+}
+
+/**
+ * Ficha FériaZ: cópia da ABCD pedida com esse nome. Entra uma vez só — a
+ * marca no localStorage impede que volte depois de apagada ou renomeada, e
+ * se já houver uma ficha com esse nome nada é criado.
+ */
+export function semearFeriaZ() {
+  try { if (localStorage.getItem(FERIAZ_KEY)) return false; } catch (e) {}
+  let criou = false;
+  if (!state.fichas.some(f => f.nome === NOME_FERIAZ)) {
+    state.fichas.push(fichaFeriaZ());
+    saveState();
+    criou = true;
+  }
+  try { localStorage.setItem(FERIAZ_KEY, '1'); } catch (e) {}
+  return criou;
 }

@@ -66,6 +66,16 @@ export function fichaABCD(nome = 'Ficha ABCD') {
   };
 }
 
+/**
+ * FériaZ — mesma divisão, séries, reps e descanso da ABCD, com outro nome.
+ * Entra uma única vez no aparelho (ver semearFeriaZ em state.js) e também
+ * aparece como modelo em Nova Ficha.
+ */
+export const NOME_FERIAZ = 'FériaZ';
+export function fichaFeriaZ(nome = NOME_FERIAZ) {
+  return fichaABCD(nome || NOME_FERIAZ);
+}
+
 /** Resumo para mostrar na interface sem ter que montar a ficha inteira. */
 export const RESUMO_ABCD = {
   treinos: ABCD.length,
