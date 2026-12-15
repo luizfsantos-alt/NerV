@@ -29,6 +29,8 @@ depender da rede, nada pode exigir digitação a mais e nada pode sumir.
 - [Suporte de navegadores](#suporte-de-navegadores)
 - [Privacidade](#privacidade)
 
+Ideias para o futuro ficam no [ROADMAP.md](ROADMAP.md).
+
 ---
 
 ## Começando
