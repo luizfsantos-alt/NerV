@@ -4,7 +4,7 @@ import { state, saveState } from '../state.js';
 import { escapeHtml, uid } from '../util.js';
 import { ICON, modal, modalError, confirmDialog, toast } from '../ui.js';
 import { parseTextoFicha } from '../importers.js';
-import { fichaABCD, RESUMO_ABCD } from '../modelos.js';
+import { fichaABCD, fichaFeriaZ, NOME_FERIAZ, RESUMO_ABCD } from '../modelos.js';
 import { go, render } from '../router.js';
 import { weekStreak } from '../progress.js';
 
@@ -117,6 +117,7 @@ async function novaFicha() {
       '<select id="inpModelo">' +
         '<option value="vazia">Ficha em branco</option>' +
         '<option value="abcd">Modelo ABCD (' + RESUMO_ABCD.treinos + ' treinos)</option>' +
+        '<option value="feriaz">Modelo ' + NOME_FERIAZ + ' (' + RESUMO_ABCD.treinos + ' treinos)</option>' +
       '</select>' +
       '<div class="hint" id="hintModelo">Você cria os treinos depois, um a um.</div>',
     buttons: [
@@ -124,6 +125,7 @@ async function novaFicha() {
         modelo = ov.querySelector('#inpModelo').value;
         nome = ov.querySelector('#inpNome').value.trim();
         if (!nome && modelo === 'abcd') nome = 'Ficha ABCD';
+        if (!nome && modelo === 'feriaz') nome = NOME_FERIAZ;
         if (!nome) { modalError('Digite um nome'); return false; }
       } },
       { label: 'Cancelar', cls: 'btn-secondary', value: null },
@@ -133,23 +135,26 @@ async function novaFicha() {
       const hint = ov.querySelector('#hintModelo');
       const inp = ov.querySelector('#inpNome');
       sel.onchange = () => {
-        const abcd = sel.value === 'abcd';
+        const abcd = sel.value === 'abcd' || sel.value === 'feriaz';
         hint.textContent = abcd
           ? RESUMO_ABCD.exercicios + ' exercícios: A — Peito/Tríceps · B — Costas/Bíceps · '
             + 'C — Pernas · D — Ombros/Abdômen. Séries, reps e descanso já vêm preenchidos; '
             + 'a carga você registra treinando.'
           : 'Você cria os treinos depois, um a um.';
-        if (abcd) inp.placeholder = 'Ficha ABCD';
+        if (sel.value === 'feriaz') inp.placeholder = NOME_FERIAZ;
+        else if (abcd) inp.placeholder = 'Ficha ABCD';
         else inp.placeholder = 'Ex: Hipertrofia A/B';
       };
     },
   });
   if (v !== 'ok') return;
 
-  const ficha = modelo === 'abcd' ? fichaABCD(nome) : { id: uid('f'), nome, treinos: [] };
+  const ficha = modelo === 'abcd' ? fichaABCD(nome)
+    : modelo === 'feriaz' ? fichaFeriaZ(nome)
+    : { id: uid('f'), nome, treinos: [] };
   state.fichas.push(ficha);
   saveState();
-  if (modelo === 'abcd') {
+  if (modelo !== 'vazia') {
     toast(RESUMO_ABCD.treinos + ' treinos e ' + RESUMO_ABCD.exercicios + ' exercícios criados', 'ok');
   }
   go('/ficha/' + ficha.id);

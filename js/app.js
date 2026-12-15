@@ -1,6 +1,6 @@
 // Entrada do app: registra rotas, liga os efeitos e cuida do ciclo do PWA.
 
-import { seedIfEmpty, removerFichaExemplo } from './state.js';
+import { seedIfEmpty, removerFichaExemplo, semearFeriaZ } from './state.js';
 import { setupFX, setupHeart, scan, setRhythm, firstBeat, ambient } from './fx.js';
 import { setupAudioPriming, toast } from './ui.js';
 import { route, startRouter, go, render, onRender } from './router.js';
@@ -16,7 +16,7 @@ import { setBeforeLeave } from './router.js';
 
 // Anda junto com o VERSION do sw.js. A tela de Ajustes mostra os dois lado a
 // lado justamente para denunciar quando o service worker fica para trás.
-export const VERSION = '3.6.0';
+export const VERSION = '3.7.0';
 window.__NERV_VERSION__ = VERSION;
 
 // O resgate de emergência do index.html recarrega com ?nerv-reset=... para
@@ -37,6 +37,7 @@ route('ajustes', (p, el) => { setBeforeLeave(null); screenAjustes(p, el); });
 // nenhuma ficha, a ABCD entra no lugar.
 removerFichaExemplo();
 seedIfEmpty();
+semearFeriaZ();
 setupFX();
 setupHeart();
 setupAudioPriming();
